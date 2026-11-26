@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<title>MONSTERS 4</title>
+<style>
+:root{--bg:#101713;--panel:#1b2721;--panel2:#24332b;--line:#35463b;--gold:#e8bd63;--text:#f4f1e8;--muted:#aab5aa;--green:#83bd8e;--red:#d88779}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26392e 0,#101713 48%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;min-height:100vh}
+header{padding:24px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:27px;letter-spacing:3px}header p{display:none}
+nav{display:flex;gap:8px;padding:12px;position:sticky;top:0;background:#101713ed;z-index:5}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px}
+nav button{flex:1}nav button.active,.btn.primary{background:var(--gold);color:#211b10;border-color:var(--gold)}
+main{max-width:760px;margin:auto;padding:12px 14px 40px}.panel{background:linear-gradient(145deg,#202e26,#18231d);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 8px 24px #0003}
+h2{font-size:18px;margin:0 0 14px;color:var(--gold)}h3{font-size:15px;margin:12px 0 8px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;background:#101914;border:1px solid #435448;color:var(--text);border-radius:10px;padding:12px;font:inherit;min-height:44px}
+textarea{min-height:82px;resize:vertical}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.parents{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:8px}.plus{text-align:center;font-size:26px;color:var(--gold)}
+.big{width:100%;padding:16px;font-size:17px;margin-top:14px}.roulette{min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #71816e;border-radius:14px;margin-top:14px;padding:18px;background:#101914}
+.result{font-size:24px;font-weight:800;color:var(--gold)}.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.hidden{display:none!important}.pill{display:inline-block;background:#33483a;color:#cfe5d1;border-radius:30px;padding:5px 9px;font-size:11px;margin:3px}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.small{font-size:12px;color:var(--muted)}
+.list{max-height:260px;overflow:auto}.danger{color:#f0a49a}.tree-node{border:1px solid var(--line);background:#152019;padding:10px;border-radius:10px;margin:7px 0}
+footer{text-align:center;color:#758378;font-size:11px;padding:20px}
+@media(min-width:600px){main{padding-top:22px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>MONSTERS 4</h1></header>
+<nav>
+<button class="active" data-tab="draw">配合抽選</button>
+<button data-tab="tree">家系図</button>
+<button data-tab="people">参加者・履歴</button>
+<button data-tab="settings">設定</button>
+</nav>
+<main>
+<section id="draw">
+<div class="panel">
+<h2>配合抽選</h2>
+<label>参加者</label><select id="player"></select>
+<div class="parents">
+<div><label>親モンスター①</label><input id="parentA" placeholder="親①の名前"></div>
+<div class="plus">＋</div>
+<div><label>親モンスター②</label><input id="parentB" placeholder="親②の名前"></div>
+</div>
+<label>今回の配合で生まれる可能性があるモンスター（1行に1体）</label>
+<textarea id="offspring" placeholder="例&#10;スライム&#10;ドラキー&#10;キメラ"></textarea>
+<div class="hint">候補を入力してから抽選。特別な結果も約10%の確率で入ります。</div>
+<button class="btn primary big" id="spin">抽選スタート</button>
+<div class="roulette" id="roulette"><div><div class="small">抽選結果がここに表示されます</div></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="saveDraw">結果を履歴に保存</button><button class="btn" id="clearDraw">入力をクリア</button></div>
+</div>
+<div class="panel"><h2>抽選履歴</h2><div id="recent" class="list small">まだ履歴はありません。</div></div>
+</section>
+<section id="tree" class="hidden">
+<div class="panel"><h2>家系図</h2>
+<label>表示する参加者</label><select id="treePlayer"></select>
+<label>モンスター名</label><input id="treeMonster" placeholder="モンスター名">
+<label>親①（野生・初期加入なら空欄）</label><input id="treeA" placeholder="親①">
+<label>親②（野生・初期加入なら空欄）</label><input id="treeB" placeholder="親②">
+<label>メモ（任意）</label><input id="treeMemo" placeholder="入手経路など">
+<button class="btn primary big" id="addTree">家系図に追加</button>
+<div id="treeList" style="margin-top:14px"></div>
+</div>
+<div class="panel"><h2>入力アシスト</h2><div class="small">会話形式でメモを整理できます。入力内容を自動で家系図に登録する機能ではありません。</div>
+<textarea id="assistantText" placeholder="例：プレイヤーAがスライムとドラキーを配合して〇〇を作った"></textarea>
+<button class="btn" id="assist">入力内容を整理</button><div id="assistOut" class="small" style="margin-top:10px"></div></div>
+</section>
+<section id="people" class="hidden">
+<div class="panel"><h2>参加者管理</h2><label>参加者名</label><div class="row"><input id="newPlayer" placeholder="参加者名"><button class="btn primary" id="addPlayer">追加</button></div><div id="peopleList"></div></div>
+<div class="panel"><h2>抽選履歴</h2><div id="history" class="list"></div><button class="btn danger" id="clearHistory" style="margin-top:12px">履歴をすべて削除</button></div>
+</section>
+<section id="settings" class="hidden">
+<div class="panel"><h2>データ共有設定</h2>
+<p class="small">現在はこの端末内にデータを保存する試作モードです。Firebaseを設定すると、参加者全員でデータと抽選演出をリアルタイム共有できます。</p>
+<label>Firebase設定（後で設定）</label>
+<textarea id="firebaseConfig" placeholder='Firebaseの設定コードをここに貼り付け'></textarea>
+<button class="btn" id="saveConfig">設定を保存</button>
+<div class="hint">Firebase接続は次の設定作業で有効化します。現時点では端末内保存です。</div>
+</div>
+<div class="panel"><h2>このアプリについて</h2><div class="small">配合候補・参加者・抽選履歴・家系図を管理するチャレンジ用ツールです。</div></div>
+</section>
+</main>
+<footer>MONSTERS 4 CHALLENGE</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='monsters4-challenge-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"players":["プレイヤーA"],"history":[],"trees":[]}');
+let lastResult=null, spinning=false;
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fillPlayers(){['player','treePlayer'].forEach(id=>{let el=$(id),v=el.value;el.innerHTML=data.players.map(p=>`<option>${esc(p)}</option>`).join('');if(data.players.includes(v))el.value=v})}
+function render(){
+ fillPlayers();
+ $('peopleList').innerHTML=data.players.map((p,i)=>`<div class="item row"><span>${esc(p)}</span><button class="btn" data-remove="${i}">削除</button></div>`).join('');
+ $('recent').innerHTML=data.history.slice(0,5).map(h=>`<div class="item"><b>${esc(h.result)}</b><div>${esc(h.player)} · ${esc(h.parents)} · ${esc(h.time)}</div></div>`).join('')||'まだ履歴はありません。';
+ $('history').innerHTML=data.history.map(h=>`<div class="item"><b>${esc(h.result)}</b><div class="small">${esc(h.player)} / ${esc(h.parents)} / ${esc(h.time)}</div></div>`).join('')||'<div class="small">履歴はありません。</div>';
+ let who=$('treePlayer').value||data.players[0];
+ $('treeList').innerHTML=data.trees.filter(t=>t.player===who).map(t=>`<div class="tree-node"><b>${esc(t.name)}</b><div class="small">${t.a||t.b?`${esc(t.a||'野生・初期加入')} ＋ ${esc(t.b||'野生・初期加入')}`:'野生・初期加入'}</div>${t.memo?`<div class="small">${esc(t.memo)}</div>`:''}</div>`).join('')||'<div class="small">まだ登録がありません。</div>';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['draw','tree','people','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
+$('addPlayer').onclick=()=>{let n=$('newPlayer').value.trim();if(n&&!data.players.includes(n)){data.players.push(n);$('newPlayer').value='';persist()}};
+$('peopleList').onclick=e=>{let i=e.target.dataset.remove;if(i!==undefined&&data.players.length>1){let p=data.players.splice(+i,1)[0];persist()}};
+$('spin').onclick=()=>{
+ if(spinning)return;
+ let a=$('parentA').value.trim(),b=$('parentB').value.trim(),opts=$('offspring').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!a||!b||!opts.length){$('roulette').innerHTML='<span class="danger">親2体と配合候補を入力してね。</span>';return}
+ let pool=[...opts,{special:'自分で選ぶ'},{special:'ほかの人が選ぶ'}];
+ let pick=Math.random()<.10?pool[opts.length+Math.floor(Math.random()*2)]:pool[Math.floor(Math.random()*opts.length)];
+ spinning=true;$('spin').disabled=true;
+ let start=Date.now(),timer=setInterval(()=>{let fake=pool[Math.floor(Math.random()*pool.length)];$('roulette').innerHTML=`<div class="result">${esc(fake.special||fake)}</div><div class="hint">抽選中…</div>`;if(Date.now()-start>1500){clearInterval(timer);lastResult={player:$('player').value,a,b,result:pick.special?`【特別】${pick.special}`:pick,parents:`${a} ＋ ${b}`,time:new Date().toLocaleString('ja-JP')};$('roulette').innerHTML=`<div><div class="small">抽選結果</div><div class="result">${esc(lastResult.result)}</div><div class="hint">${pick.special==='自分で選ぶ'?'自分で生まれるモンスターを選択してね。':pick.special==='ほかの人が選ぶ'?'ほかの参加者に生まれるモンスターを選んでもらおう。':'配合結果！'}</div></div>`;spinning=false;$('spin').disabled=false}}
+ ,110);
+};
+$('saveDraw').onclick=()=>{if(!lastResult){alert('先に抽選してね');return}data.history.unshift(lastResult);persist();alert('履歴に保存したよ')};
+$('clearDraw').onclick=()=>{$('parentA').value='';$('parentB').value='';$('offspring').value='';$('roulette').innerHTML='入力をクリアしました'};
+$('addTree').onclick=()=>{let name=$('treeMonster').value.trim();if(!name){alert('モンスター名を入力してね');return}data.trees.push({player:$('treePlayer').value,name,a:$('treeA').value.trim(),b:$('treeB').value.trim(),memo:$('treeMemo').value.trim()});['treeMonster','treeA','treeB','treeMemo'].forEach(id=>$(id).value='');persist()};
+$('treePlayer').onchange=render;
+$('assist').onclick=()=>{let s=$('assistantText').value.trim();$('assistOut').textContent=s?`整理メモ：${s}\n上の入力欄にモンスター名と両親を分けて入力して「家系図に追加」を押してください。`:'文章を入力してね。'};
+$('clearHistory').onclick=()=>{if(confirm('抽選履歴をすべて削除する？')){data.history=[];persist()}};
+$('saveConfig').onclick=()=>{localStorage.setItem('monsters4-firebase-config',$('firebaseConfig').value);alert('この端末に設定を保存しました。Firebase接続処理は別途追加が必要です。')};
+render();
+</script>
+</body></html>
